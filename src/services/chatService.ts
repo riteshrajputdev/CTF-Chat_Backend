@@ -27,19 +27,31 @@ export async function findOrCreateDirectChat(userAId: string, userBId: string): 
     if (shared) return shared.chat_id;
   }
 
-  const result = await sequelize.transaction(async (t) => {
-    const chat = await Chat.create({ type: "direct" }, { transaction: t });
-    await ChatMember.bulkCreate(
-      [
-        { chat_id: chat.id, user_id: userAId, role: "member" },
-        { chat_id: chat.id, user_id: userBId, role: "member" },
-      ],
-      { transaction: t }
-    );
-    return chat;
-  });
-
-  return result.id;
+  try {
+    const result = await sequelize.transaction(async (t) => {
+      const chat = await Chat.create({ type: "direct" }, { transaction: t });
+      await ChatMember.bulkCreate(
+        [
+          { chat_id: chat.id, user_id: userAId, role: "member" },
+          { chat_id: chat.id, user_id: userBId, role: "member" },
+        ],
+        { transaction: t }
+      );
+      return chat;
+    });
+    return result.id;
+  } catch (err: any) {
+    if (err.name === "SequelizeUniqueConstraintError") {
+      const membershipsA = await ChatMember.findAll({ where: { user_id: userAId }, attributes: ["chat_id"] });
+      const chatIdsA = membershipsA.map((m) => m.chat_id);
+      const shared = await ChatMember.findOne({
+        where: { user_id: userBId, chat_id: { [Op.in]: chatIdsA } },
+        include: [{ model: Chat, where: { type: "direct" }, required: true }],
+      });
+      if (shared) return shared.chat_id;
+    }
+    throw err;
+  }
 }
 
 export async function createGroupChat(name: string, memberIds: string[], creatorId: string): Promise<string> {
