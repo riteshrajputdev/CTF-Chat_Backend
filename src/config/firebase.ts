@@ -18,12 +18,13 @@ if (!admin.apps.length) {
 
 export const db = admin.firestore();
 
-// Firestore collection references
 export const collections = {
-  messages: (chatId: string) => db.collection("chats").doc(chatId).collection("messages"),
+  messages: (chatId: string) =>
+    db.collection("chats").doc(chatId).collection("messages"),
   readReceipts: (chatId: string, messageId: string) =>
     db.collection("chats").doc(chatId).collection("messages").doc(messageId).collection("receipts"),
-  chatMeta: (chatId: string) => db.collection("chat_meta").doc(chatId),
+  chatMeta: (chatId: string) =>
+    db.collection("chat_meta").doc(chatId),
 };
 
 export default admin;

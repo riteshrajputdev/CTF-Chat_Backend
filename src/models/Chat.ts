@@ -1,14 +1,4 @@
-import {
-  Table,
-  Column,
-  Model,
-  PrimaryKey,
-  Default,
-  AllowNull,
-  HasMany,
-  DataType,
-  Is,
-} from "sequelize-typescript";
+import { Table, Column, Model, PrimaryKey, Default, AllowNull, HasMany, DataType, Is } from "sequelize-typescript";
 import { ChatMember } from "./ChatMember";
 
 @Table({ tableName: "chats", timestamps: false })
@@ -21,9 +11,7 @@ export class Chat extends Model {
   @AllowNull(false)
   @Default("direct")
   @Is("chatType", (value: string) => {
-    if (!["direct", "group"].includes(value)) {
-      throw new Error("type must be direct or group");
-    }
+    if (!["direct", "group"].includes(value)) throw new Error("type must be direct or group");
   })
   @Column(DataType.STRING(10))
   declare type: "direct" | "group";

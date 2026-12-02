@@ -1,15 +1,4 @@
-import {
-  Table,
-  Column,
-  Model,
-  PrimaryKey,
-  Default,
-  AllowNull,
-  Unique,
-  HasMany,
-  DataType,
-  CreatedAt,
-} from "sequelize-typescript";
+import { Table, Column, Model, PrimaryKey, Default, AllowNull, Unique, HasMany, DataType } from "sequelize-typescript";
 import { ChatMember } from "./ChatMember";
 
 @Table({ tableName: "users", timestamps: false })

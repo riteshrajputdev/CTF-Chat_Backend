@@ -24,7 +24,6 @@ app.use("/user", userRoutes);
 
 app.use(errorHandler);
 
-// Connect to PostgreSQL on startup
 connectDB().catch((err) => {
   console.error("Failed to connect to PostgreSQL:", err);
   process.exit(1);

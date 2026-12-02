@@ -23,7 +23,6 @@ export interface ChatWithMembers extends Chat {
   members: string[];
 }
 
-// Firestore document types
 export interface FirestoreMessage {
   id: string;
   chat_id: string;
@@ -43,10 +42,9 @@ export interface FirestoreReadReceipt {
 
 export interface FirestoreChatMeta {
   chat_id: string;
-  last_seen: Record<string, string>; // userId -> messageId
+  last_seen: Record<string, string>;
 }
 
-// Request body types
 export interface CreateChatBody {
   userAId: string;
   userBId: string;

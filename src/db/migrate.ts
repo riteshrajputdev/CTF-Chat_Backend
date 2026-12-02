@@ -33,7 +33,7 @@ async function migrate() {
   try {
     console.log("Running migrations...");
     await query(schema);
-    console.log("Migrations completed successfully.");
+    console.log("Migrations completed.");
     process.exit(0);
   } catch (err) {
     console.error("Migration failed:", err);

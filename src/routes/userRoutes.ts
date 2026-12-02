@@ -5,7 +5,6 @@ import { getUserChats } from "../services/chatService";
 
 const router = Router();
 
-// ─── GET /user/:userId/chats ─────────────────────────────────────────────────
 router.get(
   "/:userId/chats",
   [
@@ -19,7 +18,9 @@ router.get(
       const { userId } = req.params;
       const chats = await getUserChats(userId);
       res.json({ chats });
-    } catch (err) { next(err); }
+    } catch (err) {
+      next(err);
+    }
   }
 );
 

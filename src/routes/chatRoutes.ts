@@ -1,34 +1,15 @@
 import { Router, Request, Response, NextFunction } from "express";
 import { body, param, query as queryValidator } from "express-validator";
 import { validate } from "../middleware/validate";
-import {
-  findOrCreateDirectChat,
-  createGroupChat,
-  assertChatMember,
-} from "../services/chatService";
-import {
-  sendMessage,
-  getMessages,
-  markMessageRead,
-  updateLastSeen,
-  editMessage,
-  deleteMessage,
-} from "../services/messageService";
-import type {
-  CreateChatBody,
-  SendMessageBody,
-  MarkReadBody,
-  LastSeenBody,
-  CreateGroupBody,
-  EditMessageBody,
-} from "../types";
+import { findOrCreateDirectChat, createGroupChat, assertChatMember } from "../services/chatService";
+import { sendMessage, getMessages, markMessageRead, updateLastSeen, editMessage, deleteMessage } from "../services/messageService";
+import type { CreateChatBody, SendMessageBody, MarkReadBody, LastSeenBody, CreateGroupBody, EditMessageBody } from "../types";
 
 const router = Router();
 
-const isUUID = (field: ReturnType<typeof body | typeof param>) =>
-  field.matches(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const isUUID = (field: ReturnType<typeof body | typeof param>) => field.matches(UUID_REGEX);
 
-// ─── POST /chat/create ────────────────────────────────────────────────────────
 router.post(
   "/create",
   [
@@ -41,17 +22,18 @@ router.post(
       const { userAId, userBId } = req.body;
       const chatId = await findOrCreateDirectChat(userAId, userBId);
       res.status(200).json({ chatId });
-    } catch (err) { next(err); }
+    } catch (err) {
+      next(err);
+    }
   }
 );
 
-// ─── POST /chat/group/create ──────────────────────────────────────────────────
 router.post(
   "/group/create",
   [
     body("name").isString().trim().notEmpty().withMessage("name is required"),
     body("memberIds").isArray({ min: 2 }).withMessage("memberIds must have at least 2 users"),
-    body("memberIds.*").matches(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i).withMessage("Each memberId must be a valid UUID"),
+    body("memberIds.*").matches(UUID_REGEX).withMessage("Each memberId must be a valid UUID"),
     isUUID(body("creatorId")).withMessage("creatorId must be a valid UUID"),
     validate,
   ],
@@ -60,11 +42,12 @@ router.post(
       const { name, memberIds, creatorId } = req.body;
       const chatId = await createGroupChat(name, memberIds, creatorId);
       res.status(201).json({ chatId });
-    } catch (err) { next(err); }
+    } catch (err) {
+      next(err);
+    }
   }
 );
 
-// ─── POST /chat/:chatId/message/send ─────────────────────────────────────────
 router.post(
   "/:chatId/message/send",
   [
@@ -80,11 +63,12 @@ router.post(
       await assertChatMember(chatId, senderId);
       const messageId = await sendMessage(chatId, senderId, text);
       res.status(201).json({ messageId });
-    } catch (err) { next(err); }
+    } catch (err) {
+      next(err);
+    }
   }
 );
 
-// ─── GET /chat/:chatId/messages ───────────────────────────────────────────────
 router.get(
   "/:chatId/messages",
   [
@@ -98,11 +82,12 @@ router.get(
       const limit = req.query.limit ?? 50;
       const messages = await getMessages(chatId, limit);
       res.json({ messages });
-    } catch (err) { next(err); }
+    } catch (err) {
+      next(err);
+    }
   }
 );
 
-// ─── POST /chat/:chatId/message/:messageId/read ───────────────────────────────
 router.post(
   "/:chatId/message/:messageId/read",
   [
@@ -118,11 +103,12 @@ router.post(
       await assertChatMember(chatId, userId);
       await markMessageRead(chatId, messageId, userId);
       res.json({ success: true });
-    } catch (err) { next(err); }
+    } catch (err) {
+      next(err);
+    }
   }
 );
 
-// ─── POST /chat/:chatId/lastseen ──────────────────────────────────────────────
 router.post(
   "/:chatId/lastseen",
   [
@@ -138,11 +124,12 @@ router.post(
       await assertChatMember(chatId, userId);
       await updateLastSeen(chatId, userId, messageId);
       res.json({ success: true });
-    } catch (err) { next(err); }
+    } catch (err) {
+      next(err);
+    }
   }
 );
 
-// ─── PATCH /chat/:chatId/message/:messageId ───────────────────────────────────
 router.patch(
   "/:chatId/message/:messageId",
   [
@@ -158,11 +145,12 @@ router.patch(
       const { userId, text } = req.body;
       await editMessage(chatId, messageId, userId, text);
       res.json({ success: true });
-    } catch (err) { next(err); }
+    } catch (err) {
+      next(err);
+    }
   }
 );
 
-// ─── DELETE /chat/:chatId/message/:messageId ──────────────────────────────────
 router.delete(
   "/:chatId/message/:messageId",
   [
@@ -177,7 +165,9 @@ router.delete(
       const { userId } = req.body;
       await deleteMessage(chatId, messageId, userId);
       res.json({ success: true });
-    } catch (err) { next(err); }
+    } catch (err) {
+      next(err);
+    }
   }
 );
 

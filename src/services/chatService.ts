@@ -6,13 +6,7 @@ import { User } from "../models/User";
 import { AppError } from "../middleware/errorHandler";
 import type { ChatWithMembers } from "../types";
 
-/**
- * Finds an existing direct chat between two users or creates one.
- */
-export async function findOrCreateDirectChat(
-  userAId: string,
-  userBId: string
-): Promise<string> {
+export async function findOrCreateDirectChat(userAId: string, userBId: string): Promise<string> {
   if (userAId === userBId) {
     throw new AppError(400, "Cannot create a chat with yourself");
   }
@@ -22,7 +16,6 @@ export async function findOrCreateDirectChat(
     throw new AppError(404, "One or both users not found");
   }
 
-  // Find a direct chat shared by exactly these two users
   const membershipsA = await ChatMember.findAll({ where: { user_id: userAId }, attributes: ["chat_id"] });
   const chatIdsA = membershipsA.map((m) => m.chat_id);
 
@@ -34,7 +27,6 @@ export async function findOrCreateDirectChat(
     if (shared) return shared.chat_id;
   }
 
-  // Create new direct chat in a transaction
   const result = await sequelize.transaction(async (t) => {
     const chat = await Chat.create({ type: "direct" }, { transaction: t });
     await ChatMember.bulkCreate(
@@ -50,14 +42,7 @@ export async function findOrCreateDirectChat(
   return result.id;
 }
 
-/**
- * Creates a group chat with the given members. The creator is set as admin.
- */
-export async function createGroupChat(
-  name: string,
-  memberIds: string[],
-  creatorId: string
-): Promise<string> {
+export async function createGroupChat(name: string, memberIds: string[], creatorId: string): Promise<string> {
   if (memberIds.length < 2) {
     throw new AppError(400, "A group chat needs at least 2 members");
   }
@@ -71,13 +56,11 @@ export async function createGroupChat(
 
   const result = await sequelize.transaction(async (t) => {
     const chat = await Chat.create({ type: "group", name }, { transaction: t });
-
     const memberRows = allIds.map((uid) => ({
       chat_id: chat.id,
       user_id: uid,
       role: uid === creatorId ? ("admin" as const) : ("member" as const),
     }));
-
     await ChatMember.bulkCreate(memberRows, { transaction: t });
     return chat;
   });
@@ -85,9 +68,6 @@ export async function createGroupChat(
   return result.id;
 }
 
-/**
- * Returns all chats for a user with member lists.
- */
 export async function getUserChats(userId: string): Promise<ChatWithMembers[]> {
   const userExists = await User.findByPk(userId);
   if (!userExists) throw new AppError(404, "User not found");
@@ -115,17 +95,11 @@ export async function getUserChats(userId: string): Promise<ChatWithMembers[]> {
   }));
 }
 
-/**
- * Verifies a user is a member of the given chat.
- */
 export async function assertChatMember(chatId: string, userId: string): Promise<void> {
   const member = await ChatMember.findOne({ where: { chat_id: chatId, user_id: userId } });
   if (!member) throw new AppError(403, "User is not a member of this chat");
 }
 
-/**
- * Returns a chat by ID or throws 404.
- */
 export async function getChatById(chatId: string): Promise<Chat> {
   const chat = await Chat.findByPk(chatId);
   if (!chat) throw new AppError(404, "Chat not found");

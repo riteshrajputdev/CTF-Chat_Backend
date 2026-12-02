@@ -1,15 +1,4 @@
-import {
-  Table,
-  Column,
-  Model,
-  PrimaryKey,
-  ForeignKey,
-  BelongsTo,
-  Default,
-  AllowNull,
-  DataType,
-  Is,
-} from "sequelize-typescript";
+import { Table, Column, Model, PrimaryKey, ForeignKey, BelongsTo, Default, AllowNull, DataType, Is } from "sequelize-typescript";
 import { User } from "./User";
 import { Chat } from "./Chat";
 
@@ -28,9 +17,7 @@ export class ChatMember extends Model {
   @AllowNull(false)
   @Default("member")
   @Is("memberRole", (value: string) => {
-    if (!["member", "admin"].includes(value)) {
-      throw new Error("role must be member or admin");
-    }
+    if (!["member", "admin"].includes(value)) throw new Error("role must be member or admin");
   })
   @Column(DataType.STRING(10))
   declare role: "member" | "admin";
